@@ -5,12 +5,6 @@ import org.junit.jupiter.api.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Testes unitários para a classe Cria.
- * Segue o padrão TDD: cada teste verifica um comportamento específico do Cria.
- *
- * Nomenclatura: metodo_cenario_resultadoEsperado
- */
 @DisplayName("Testes do Cria")
 class CriaTest {
 
@@ -18,11 +12,8 @@ class CriaTest {
 
     @BeforeEach
     void setUp() {
-        // Cria um Shoto/Vento/Astuto para cada teste
         cria = new Cria("T3ST", Chassi.SHOTO, Elemento.VENTO, Personalidade.ASTUTO);
     }
-
-    // ==================== CRIAÇÃO ====================
 
     @Test
     @DisplayName("Deve criar um Cria com nome, chassi, elemento e personalidade")
@@ -37,12 +28,10 @@ class CriaTest {
     @DisplayName("Deve calcular atributos com base no Chassi + Personalidade")
     void constructor_shotoAstuto_atributosCorretos() {
         Atributos attr = cria.getAtributos();
-        // Shoto base: DUR=14, MIR=3, VEL=3, CAR=3, DAN=3, BAT=5
-        // Astuto: +1 Mira, -1 Carapaça
         assertEquals(14, attr.getDurabilidade());
-        assertEquals(4, attr.getMira());      // 3 + 1 (Astuto)
+        assertEquals(4, attr.getMira());
         assertEquals(3, attr.getVelocidade());
-        assertEquals(2, attr.getCarapaca());  // 3 - 1 (Astuto)
+        assertEquals(2, attr.getCarapaca());
         assertEquals(3, attr.getDano());
         assertEquals(5, attr.getBateria());
     }
@@ -69,8 +58,6 @@ class CriaTest {
         assertTrue(cria.getStatusAtivos().isEmpty());
     }
 
-    // ==================== PEÇAS ====================
-
     @Test
     @DisplayName("Deve equipar peça quando há memória suficiente")
     void equiparPeca_memoriaDisponivel_equipaComSucesso() {
@@ -96,8 +83,6 @@ class CriaTest {
                 cria.equiparPeca(new Peca("Peça Maior", 2, SlotPeca.PARTE_INFERIOR, "...")));
     }
 
-    // ==================== TÉCNICAS ====================
-
     @Test
     @DisplayName("Deve aprender técnica do mesmo elemento")
     void aprenderTecnica_mesmoElemento_aprendeComSucesso() {
@@ -116,15 +101,9 @@ class CriaTest {
     @Test
     @DisplayName("Deve lançar exceção ao aprender técnica do elemento vantajoso")
     void aprenderTecnica_elementoVantajoso_lancaExcecao() {
-        // Vento não pode aprender Terra (Terra tem vantagem sobre... não, espera)
-        // Vento > Terra, então Vento não pode aprender do que tem vantagem sobre ele
-        // Quem tem vantagem sobre Vento? Fogo (Fogo > Vento)
-        // Então Vento não pode aprender Fogo
         Tecnica fogo = new Tecnica("Chama", Elemento.FOGO, 2, "Dano de fogo");
         assertThrows(IllegalStateException.class, () -> cria.aprenderTecnica(fogo));
     }
-
-    // ==================== COMBATE ====================
 
     @Test
     @DisplayName("Não deve estar derrotado com Durabilidade > 0")
@@ -142,21 +121,18 @@ class CriaTest {
     @Test
     @DisplayName("Deve aplicar dano reduzido pela Carapaça")
     void receberDano_comCarapaca_reduzDano() {
-        // Carapaça = 2 (Shoto 3 - 1 Astuto)
         int danoEfetivo = cria.receberDano(5);
-        assertEquals(3, danoEfetivo); // 5 - 2 = 3
-        assertEquals(11, cria.getAtributos().getDurabilidade()); // 14 - 3 = 11
+        assertEquals(3, danoEfetivo);
+        assertEquals(11, cria.getAtributos().getDurabilidade());
     }
 
     @Test
     @DisplayName("Não deve causar dano negativo (mínimo 0)")
     void receberDano_danoMenorQueCarapaca_danoZero() {
         int danoEfetivo = cria.receberDano(1);
-        assertEquals(0, danoEfetivo); // 1 - 2 = 0 (mínimo)
-        assertEquals(14, cria.getAtributos().getDurabilidade()); // sem alteração
+        assertEquals(0, danoEfetivo);
+        assertEquals(14, cria.getAtributos().getDurabilidade());
     }
-
-    // ==================== STATUS ====================
 
     @Test
     @DisplayName("Deve aplicar status de batalha")
@@ -195,8 +171,6 @@ class CriaTest {
         assertFalse(peca.isAtivada());
     }
 
-    // ==================== MARCOS E RANKING ====================
-
     @Test
     @DisplayName("Deve ganhar marcos")
     void ganharMarcos_ganhar3Marcos_total3() {
@@ -215,35 +189,91 @@ class CriaTest {
     @Test
     @DisplayName("Deve calcular atributos de Shooter/Bruto corretamente")
     void constructor_shooterBruto_atributosCorretos() {
-        // Arrange: criar um Cria Shooter/Bruto
         Cria shooterBruto = new Cria("T35T", Chassi.SHOOTER, Elemento.FOGO, Personalidade.BRUTO);
-
-        // Act: pegar os atributos calculados
         Atributos attr = shooterBruto.getAtributos();
 
-        // Assert: verificar cada atributo
-        // Shooter base: DUR=11, MIR=4, VEL=3, CAR=1, DAN=3, BAT=6
-        // Bruto: +1 Dano, -1 Mira
-        assertEquals(11, attr.getDurabilidade());  // 11 (sem alteração)
-        assertEquals(3, attr.getMira());            // 4 - 1 (Bruto penalidade)
-        assertEquals(3, attr.getVelocidade());      // 3 (sem alteração)
-        assertEquals(1, attr.getCarapaca());         // 1 (sem alteração)
-        assertEquals(4, attr.getDano());             // 3 + 1 (Bruto bônus)
-        assertEquals(6, attr.getBateria());          // 6 (sem alteração)
+        assertEquals(11, attr.getDurabilidade());
+        assertEquals(3, attr.getMira());
+        assertEquals(3, attr.getVelocidade());
+        assertEquals(1, attr.getCarapaca());
+        assertEquals(4, attr.getDano());
+        assertEquals(6, attr.getBateria());
     }
 
     @Test
     @DisplayName("Cria de Fogo não pode aprender técnica de Água")
     void aprenderTecnica_fogoAprendeAgua_lancaExcecao() {
-        // Arrange: criar Cria de Fogo
         Cria criaFogo = new Cria("F0G0", Chassi.SHOTO, Elemento.FOGO, Personalidade.HUMILDE);
-
-        // Arrange: criar técnica de Água
         Tecnica tecnicaAgua = new Tecnica("Tsunami", Elemento.AGUA, 3, "Ataque de água poderoso");
 
-        // Act + Assert: deve lançar exceção ao tentar aprender
         assertThrows(IllegalStateException.class, () -> {
             criaFogo.aprenderTecnica(tecnicaAgua);
         });
+    }
+
+    // ==================== TESTES NOVOS ====================
+
+    @Test
+    @DisplayName("Cria Neutro pode aprender técnica de qualquer elemento")
+    void aprenderTecnica_criaNeutro_aprendeQualquerElemento() {
+        Cria criaNeutro = new Cria("NB3UTR0", Chassi.SHOTO, Elemento.NEUTRO, Personalidade.HUMILDE);
+
+        Tecnica fogo = new Tecnica("Chama", Elemento.FOGO, 2, "Dano de fogo");
+        Tecnica agua = new Tecnica("Jato", Elemento.AGUA, 2, "Dano de água");
+
+        assertTrue(criaNeutro.aprenderTecnica(fogo));
+        assertTrue(criaNeutro.aprenderTecnica(agua));
+        assertEquals(2, criaNeutro.getTecnicas().size());
+    }
+
+    @Test
+    @DisplayName("Custo efetivo deve ser +1 para elemento diferente")
+    void custoEfetivo_elementoDiferente_custaMais() {
+        Tecnica tecnicaFogo = new Tecnica("Chama", Elemento.FOGO, 2, "Ataque de fogo");
+
+        assertEquals(2, tecnicaFogo.custoEfetivo(Elemento.FOGO));
+        assertEquals(3, tecnicaFogo.custoEfetivo(Elemento.VENTO));
+        assertEquals(3, tecnicaFogo.custoEfetivo(Elemento.AGUA));
+
+        Tecnica tecnicaNeutra = new Tecnica("Soco", Elemento.NEUTRO, 1, "Soco básico");
+
+        assertEquals(1, tecnicaNeutra.custoEfetivo(Elemento.FOGO));
+        assertEquals(1, tecnicaNeutra.custoEfetivo(Elemento.NEUTRO));
+        assertEquals(1, tecnicaNeutra.custoEfetivo(Elemento.AGUA));
+    }
+
+    @Test
+    @DisplayName("Peça quebrada não pode ser ativada")
+    void ativar_pecaQuebrada_retornaFalse() {
+        Peca peca = new Peca("Espada Frágil", 2, SlotPeca.PARTE_SUPERIOR, "Dano+1");
+        peca.quebrar();
+
+        assertFalse(peca.ativar());
+        assertTrue(peca.isQuebrada());
+    }
+
+    @Test
+    @DisplayName("Peça consertada pode ser ativada novamente")
+    void ativar_pecaConsertada_retornaTrue() {
+        Peca peca = new Peca("Espada Frágil", 2, SlotPeca.PARTE_SUPERIOR, "Dano+1");
+        peca.quebrar();
+        peca.consertar();
+
+        assertTrue(peca.ativar());
+        assertFalse(peca.isQuebrada());
+    }
+
+    @Test
+    @DisplayName("Deve calcular atributos de Beast/Cuidadoso corretamente")
+    void constructor_beastCuidadoso_atributosCorretos() {
+        Cria beastCuidadoso = new Cria("B34ST", Chassi.BEAST, Elemento.TERRA, Personalidade.CUIDADOSO);
+        Atributos attr = beastCuidadoso.getAtributos();
+
+        assertEquals(14, attr.getDurabilidade());
+        assertEquals(4, attr.getMira());
+        assertEquals(3, attr.getVelocidade());
+        assertEquals(4, attr.getCarapaca());
+        assertEquals(2, attr.getDano());
+        assertEquals(5, attr.getBateria());
     }
 }
