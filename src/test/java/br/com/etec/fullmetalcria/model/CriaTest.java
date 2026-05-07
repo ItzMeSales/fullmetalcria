@@ -276,4 +276,40 @@ class CriaTest {
         assertEquals(2, attr.getDano());
         assertEquals(5, attr.getBateria());
     }
+    
+@Test
+@DisplayName("Não deve permitir equipar peça além do limite de memória")
+void equiparPeca_ultrapassaLimiteMemoria_lancaExcecao() {
+    cria.equiparPeca(new Peca("Armadura", 2, SlotPeca.PARTE_SUPERIOR, "+2 Defesa"));
+
+    IllegalStateException exception = assertThrows(
+            IllegalStateException.class,
+            () -> cria.equiparPeca(
+                    new Peca("Canhão Pesado", 2, SlotPeca.PARTE_INFERIOR, "+5 Dano")
+            )
+    );
+
+    assertTrue(exception.getMessage().contains("Memória insuficiente"));
 }
+
+
+@Test
+@DisplayName("Preparar para combate deve remover múltiplos status")
+void prepararParaCombate_variosStatus_removeTodos() {
+    cria.aplicarStatus(StatusEfeito.EM_CHAMAS);
+    cria.aplicarStatus(StatusEfeito.PARALISADO);
+
+    cria.prepararParaCombate();
+
+    assertTrue(cria.getStatusAtivos().isEmpty());
+}
+
+@Test
+@DisplayName("Receber dano muito alto deve derrotar o Cria")
+void receberDano_danoMuitoAlto_criaDerrotado() {
+    cria.receberDano(50);
+
+    assertTrue(cria.isDerrotado());
+}
+
+    }
